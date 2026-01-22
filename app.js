@@ -1,51 +1,84 @@
 const game = ["rock", "paper", "scissors"];
 
+let humanScore = 0;
+let computerScore = 0;
+let gameOver = false;
+
+const resultsDiv = document.querySelector("#results");
+const buttons = document.querySelectorAll("button.choice");
+
 function getComputerChoice() {
-  let choice = Math.floor(Math.random() * 3);
+  let choice = Math.floor(Math.random() * game.length);
   return game[choice];
 }
 
-function getHumanChoice() {
-  let choice = prompt("Enter a valid choice (rock, paper or scissors): ");
-  return choice.toLowerCase();
+function setResults(html) {
+  resultsDiv.innerHTML = html;
 }
 
-function playGame() {
-  let humanScore = 0;
-  let computerScore = 0;
+function render(message = "") {
+  setResults(`<p>${message}</p>
+    <p><strong>Score</strong> — You: ${humanScore}, Computer: ${computerScore}</p>
+    ${gameOver ? `<p><em>Game over. Refresh to play again.</em></p>` : ""}`);
+}
 
-  function playRound(humanChoice, computerChoice) {
-    if (humanChoice === computerChoice) {
-      console.log("Tie!");
-    } else if (
-      (humanChoice === "rock" && computerChoice === "scissors") ||
-      (humanChoice === "paper" && computerChoice === "rock") ||
-      (humanChoice === "scissors" && computerChoice === "paper")
-    ) {
-      humanScore++;
-      console.log(`You won! ${humanChoice} beats ${computerChoice}`);
-    } else {
-      computerScore++;
-      console.log(`You lost! ${computerChoice} beats ${humanChoice}`);
-    }
+function disableButtons() {
+  buttons.forEach((btn) => (btn.disable = true));
+}
+
+function checkWinner() {
+  if (humanScore >= 5) {
+    gameOver = true;
+    render("You won the game!");
+    disableButtons();
+    return true;
+  }
+  if (computerScore >= 5) {
+    gameOver = true;
+    render("You lost the game!");
+    disableButtons();
+    return false;
+  }
+  return false;
+}
+
+function playRound(humanChoice, computerChoice) {
+  if (gameOver) return;
+
+  if (!game.includes(humanChoice)) {
+    render(`Invalid choice: "${humanChoice}".`);
+    return;
   }
 
-  for (let i = 0; i < 5; i++) {
-    const humanSelection = getHumanChoice();
-    const computerSelection = getComputerChoice();
-    playRound(humanSelection, computerSelection);
-    console.log(`Score — You: ${humanScore}, Computer: ${computerScore}`);
-  }
+  let message = "";
 
-  if (humanScore > computerScore) {
-    console.log("You won the game!");
-  } else if (humanScore < computerScore) {
-    console.log("You lost the game!");
+  if (humanChoice === computerChoice) {
+    message = `Tie! You both chose ${humanChoice}`;
+  } else if (
+    (humanChoice === "rock" && computerChoice === "scissors") ||
+    (humanChoice === "paper" && computerChoice === "rock") ||
+    (humanChoice === "scissors" && computerChoice === "paper")
+  ) {
+    humanScore++;
+    message = `You won! ${humanChoice} beats ${computerChoice}.`;
   } else {
-    console.log("You tied the game!");
+    computerScore++;
+    message = `You lost! ${computerChoice} beats ${humanChoice}.`;
   }
 
-  console.log(`Final Score — You: ${humanScore}, Computer: ${computerScore}`);
+  if (!checkWinner()) {
+    render(message);
+  }
 }
 
-playGame();
+function handleButtonClick(e) {
+  if (gameOver) return;
+
+  const humanChoice = e.currentTarget.dataset.choice;
+  const computerChoice = getComputerChoice();
+  playRound(humanChoice, computerChoice);
+}
+
+buttons.forEach((btn) => btn.addEventListener("click", handleButtonClick));
+
+render("Make your choice to start.");
