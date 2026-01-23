@@ -37,7 +37,7 @@ function checkWinner() {
     gameOver = true;
     render("You lost the game!");
     disableButtons();
-    return false;
+    return true;
   }
   return false;
 }
